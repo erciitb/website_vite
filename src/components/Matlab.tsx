@@ -557,7 +557,7 @@ const Matlab: React.FC = () => {
         <div className="mb-7 text-center">
           <h1 className="dune-heading text-xl sm:text-2xl">Team registration</h1>
           <p className="dune-body text-[#f6ead0]/70 text-sm mt-2">
-            Register for the bootcamp. A second teammate is optional — go solo or as a team of two.
+            Register for the bootcamp.
           </p>
         </div>
 
