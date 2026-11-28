@@ -37,6 +37,21 @@ const emptyMember = (): MemberData => ({
   department: '',
 });
 
+// The second member is optional. When its fields are all blank we send "N/A"
+// for each so the sheet shows N/A, and we mark the row as a solo team.
+const NA = 'N/A';
+
+const isMemberEmpty = (m: MemberData): boolean =>
+  !m.name.trim() && !m.rollNumber.trim() && !m.ldapEmail.trim() && !m.phone.trim() && !m.department.trim();
+
+const naMember = (): MemberData => ({
+  name: NA,
+  rollNumber: NA,
+  ldapEmail: NA,
+  phone: NA,
+  department: NA,
+});
+
 const ROLL_RE = /^[a-zA-Z0-9]{6,12}$/;
 const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@iitb\.ac\.in$/;
 
@@ -266,12 +281,17 @@ const Matlab: React.FC = () => {
     if (!formData.teamName.trim()) newErrors.teamName = 'Please enter a team name.';
 
     validateMember('member1', formData.member1, newErrors);
-    validateMember('member2', formData.member2, newErrors);
 
-    const r1 = formData.member1.rollNumber.trim().toUpperCase();
-    const r2 = formData.member2.rollNumber.trim().toUpperCase();
-    if (r1 && r1 === r2 && !newErrors['member2.rollNumber']) {
-      newErrors['member2.rollNumber'] = 'Both members must have different roll numbers.';
+    // Second member is OPTIONAL: only validate it if they've started filling it
+    // in. If it's completely blank, the registration goes through as a solo team.
+    if (!isMemberEmpty(formData.member2)) {
+      validateMember('member2', formData.member2, newErrors);
+
+      const r1 = formData.member1.rollNumber.trim().toUpperCase();
+      const r2 = formData.member2.rollNumber.trim().toUpperCase();
+      if (r1 && r1 === r2 && !newErrors['member2.rollNumber']) {
+        newErrors['member2.rollNumber'] = 'Both members must have different roll numbers.';
+      }
     }
 
     setErrors(newErrors);
@@ -292,18 +312,22 @@ const Matlab: React.FC = () => {
 
     setIsSubmitting(true);
 
+    // If the second member is blank, record them as N/A and flag the solo team.
+    const soloTeam = isMemberEmpty(formData.member2);
+
     const payload: RegistrationFormData = {
       teamName: formData.teamName.trim(),
       member1: cleanMember(formData.member1),
-      member2: cleanMember(formData.member2),
+      member2: soloTeam ? naMember() : cleanMember(formData.member2),
     };
 
     try {
-      // text/plain avoids a CORS preflight, which Apps Script web apps don't handle
+      // text/plain avoids a CORS preflight, which Apps Script web apps don't handle.
+      // soloTeam tells the script to skip the duplicate/validation checks for member 2.
       const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, soloTeam }),
       });
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -363,11 +387,19 @@ const Matlab: React.FC = () => {
     </div>
   );
 
-  const renderMember = (m: MemberKey, title: string) => (
+  const renderMember = (m: MemberKey, title: string, optional = false) => (
     <div className="space-y-5">
-      <h2 className="dune-heading text-sm border-b border-[#f2a516]/20 pb-2">
-        {title}
-      </h2>
+      <div className="border-b border-[#f2a516]/20 pb-2">
+        <h2 className="dune-heading text-sm">
+          {title}
+          {optional && <span className="dune-body text-[#f6ead0]/45 font-normal"> — optional</span>}
+        </h2>
+        {optional && (
+          <p className="dune-body text-xs text-[#f6ead0]/45 mt-1">
+            Leave all of these blank to register as a solo participant.
+          </p>
+        )}
+      </div>
       {renderField(path(m, 'name'), 'Full name', User, 'Aarav Sharma')}
       <div className="grid gap-5 sm:grid-cols-2">
         {renderField(path(m, 'rollNumber'), 'Roll number', Hash, '25B1042', 'text', 'uppercase placeholder:normal-case')}
@@ -469,6 +501,8 @@ const Matlab: React.FC = () => {
 
   /* ---------- Registration completed page (form is gone) ---------- */
   if (isSubmitted) {
+    const isSolo = formData.member2.rollNumber === NA;
+
     return (
       <PosterShell>
         <div className={`${cardClass} p-8 text-center dune-rise`}>
@@ -496,7 +530,13 @@ const Matlab: React.FC = () => {
             <div className="flex justify-between gap-4">
               <span className="text-[#f6ead0]/55">Member 2</span>
               <span className="text-[#f6ead0] text-right">
-                {formData.member2.name} <span className="text-[#f6ead0]/60">({formData.member2.rollNumber})</span>
+                {isSolo ? (
+                  <span className="text-[#f6ead0]/50">Solo registration</span>
+                ) : (
+                  <>
+                    {formData.member2.name} <span className="text-[#f6ead0]/60">({formData.member2.rollNumber})</span>
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -517,7 +557,7 @@ const Matlab: React.FC = () => {
         <div className="mb-7 text-center">
           <h1 className="dune-heading text-xl sm:text-2xl">Team registration</h1>
           <p className="dune-body text-[#f6ead0]/70 text-sm mt-2">
-            Register your team of two for the bootcamp.
+            Register for the bootcamp. A second teammate is optional — go solo or as a team of two.
           </p>
         </div>
 
@@ -525,7 +565,7 @@ const Matlab: React.FC = () => {
           {renderField('teamName', 'Team name', Users, 'e.g. Matrix Mavericks')}
 
           {renderMember('member1', 'First member')}
-          {renderMember('member2', 'Second member')}
+          {renderMember('member2', 'Second member', true)}
 
           <button
             type="submit"
