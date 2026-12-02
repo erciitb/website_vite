@@ -17,8 +17,7 @@ interface Week {
 }
 
 const WEEKS: Week[] = [
-  // To open Week 1, add back: path: '/matlab/week1'
-  { number: 1, title: 'Week 1', description: 'Getting started with MATLAB.' },
+  { number: 1, title: 'Week 1', description: 'Getting started with MATLAB.', path: '/matlab/week1' },
   { number: 2, title: 'Week 2', description: 'Content coming soon.' },
   { number: 3, title: 'Week 3', description: 'Content coming soon.' },
   { number: 4, title: 'Week 4', description: 'Content coming soon.' },
