@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, ExternalLink, Link2, Play, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Link2, Lock, Play, Send } from 'lucide-react';
 import { SUBMISSION_SCRIPT_URL } from './MatlabShared';
 import { useAuth } from '../hooks/useAuth';
 
@@ -206,7 +206,12 @@ const primaryBtn =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe2a6]/70 ' +
   'disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2';
 
-export const AssignmentSubmission: React.FC<{ week: number }> = ({ week }) => {
+// `locked`: the form is shown but can't be submitted (e.g. the lecture isn't finished yet).
+export const AssignmentSubmission: React.FC<{ week: number; locked?: boolean; lockedMessage?: string }> = ({
+  week,
+  locked = false,
+  lockedMessage = 'Finish the lecture video to unlock submission',
+}) => {
   const { user } = useAuth();
   const roll = (user?.roll ?? '').trim().toUpperCase();
 
@@ -258,7 +263,7 @@ export const AssignmentSubmission: React.FC<{ week: number }> = ({ week }) => {
   // Validate, then submit straight away (no confirmation step).
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (state === 'submitting') return;
+    if (state === 'submitting' || locked) return;
     const clean = link.trim();
     if (!clean) return setFieldError('Paste your Google Drive link.');
     if (!DRIVE_RE.test(clean)) return setFieldError('This must be a Google Drive link (https://drive.google.com/...).');
@@ -431,11 +436,15 @@ export const AssignmentSubmission: React.FC<{ week: number }> = ({ week }) => {
       ) : (
         <LinkAccessNote />
       )}
-      <button type="submit" disabled={busy} className={`mt-4 w-full ${primaryBtn}`}>
+      <button type="submit" disabled={busy || locked} className={`mt-4 w-full ${primaryBtn}`}>
         {busy ? (
           <>
             <span className="w-4 h-4 border-2 border-[#2a1a0c]/30 border-t-[#2a1a0c] rounded-full animate-spin" />
             Submitting...
+          </>
+        ) : locked ? (
+          <>
+            <Lock size={16} /> {lockedMessage}
           </>
         ) : (
           <>
