@@ -5,7 +5,7 @@ import { MatlabGate, PosterShell } from './MatlabShared';
 import { useAuth } from '../hooks/useAuth';
 
 /*
-  5-week roadmap. Edit titles/descriptions here when the content is ready.
+  4-week roadmap. Edit titles/descriptions here when the content is ready.
   `path` set   -> the card links to that page.
   `path` unset -> the card still looks clickable but does nothing (yet).
 */
@@ -22,7 +22,6 @@ const WEEKS: Week[] = [
   { number: 2, title: 'Week 2', description: 'Content coming soon.' },
   { number: 3, title: 'Week 3', description: 'Content coming soon.' },
   { number: 4, title: 'Week 4', description: 'Content coming soon.' },
-  { number: 5, title: 'Week 5', description: 'Content coming soon.' },
 ];
 
 const weekCardClass =
@@ -55,7 +54,7 @@ const Roadmap: React.FC = () => {
         <div className="mb-8 text-center">
           <h1 className="dune-heading text-xl sm:text-2xl">Bootcamp roadmap</h1>
           <p className="dune-body dune-muted text-sm mt-2">
-            Welcome{user?.name ? `, ${user.name}` : ''}. Five weeks across the dunes, one step at a time.
+            Welcome{user?.name ? `, ${user.name}` : ''}. Four weeks across the dunes, one step at a time.
           </p>
         </div>
 
