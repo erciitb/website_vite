@@ -14,6 +14,7 @@ import Session5 from './components/Session5.tsx';
 import Projects from './components/Projects.tsx';
 import Preloader from './components/Preloader.tsx';
 import Matlab from './components/Matlab.tsx';
+import MatlabWeek1 from './components/MatlabWeek1.tsx';
 
 const XLR8Page = lazy(() => import('./components/XLR8Page.tsx'));
 const Events = lazy(() => import('./components/Events'));
@@ -62,6 +63,7 @@ function App() {
               <Route path="/session5" element={<Session5 />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/matlab" element={<Matlab />}/>
+              <Route path="/matlab/week1" element={<MatlabWeek1 />}/>
             </Routes>
           </Suspense>
         </main>
