@@ -12,7 +12,6 @@ import { AssignmentSubmission, ResourceLink, Step, VideoEmbed } from './MatlabWe
 */
 const WEEK1 = {
   installGuideUrl: 'https://app.notion.com/p/MATLAB-DUNE-DUSTED-426835cc8d8c80a18b57efba14fa773f',
-  installVideoUrl: '', // TODO: installation video link
   contentUrl: 'https://app.notion.com/p/MATLAB-DUNE-DUSTED-424835cc8d8c80b28f6afbb33bc9d3e2',
   contentVideoUrl: '', // TODO: Week 1 lecture video link
 };
@@ -41,19 +40,15 @@ const Week1Content: React.FC = () => (
           />
         </Step>
 
-        <Step number={2} title="Installation walkthrough">
-          <VideoEmbed url={WEEK1.installVideoUrl} title="MATLAB installation walkthrough" />
-        </Step>
-
-        <Step number={3} title="Week 1 material">
+        <Step number={2} title="Week 1 material">
           <ResourceLink href={WEEK1.contentUrl} label="Open Week 1 material" description="Notes and resources" />
         </Step>
 
-        <Step number={4} title="Week 1 lecture">
+        <Step number={3} title="Week 1 lecture">
           <VideoEmbed url={WEEK1.contentVideoUrl} title="Week 1 lecture" />
         </Step>
 
-        <Step number={5} title="Submit assignment" last>
+        <Step number={4} title="Submit assignment" last>
           <AssignmentSubmission week={1} />
         </Step>
       </ol>
