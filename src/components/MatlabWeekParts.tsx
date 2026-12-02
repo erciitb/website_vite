@@ -152,8 +152,7 @@ const LinkAccessNote: React.FC = () => (
   <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-snug text-[#ffe2a6]/80">
     <AlertCircle size={12} className="mt-[1px] shrink-0" />
     <span>
-      Check that this link opens for anyone (sharing: "Anyone with the link can view"). Submissions the conveners can't
-      open may not be evaluated.
+      Check that this link opens for anyone (sharing: "Anyone with the link can view").
     </span>
   </p>
 );
