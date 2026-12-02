@@ -225,7 +225,7 @@ export const TrackedVideo: React.FC<{
       <div className="mt-3 dune-body text-xs">
         {done ? (
           <span className="flex items-center gap-1.5 text-[#f2a516] font-semibold">
-            <CheckCircle2 size={14} /> Lecture completed — submission unlocked
+            <CheckCircle2 size={14} /> Lecture completed, submission unlocked
           </span>
         ) : (
           <span className="flex items-center gap-1.5 dune-muted">
