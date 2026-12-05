@@ -9,13 +9,18 @@ import { useAuth } from '../hooks/useAuth';
 /*
   Week 1 content. Paste the real links here.
   The lecture video must be a YouTube link (youtu.be/... or youtube.com/watch?v=...):
-  the page tracks how much has been watched, and submission unlocks only after
-  the whole video is finished.
+  the page tracks how much has been watched; the assignment and submission unlock once
+  lectureUnlockMinutes have been watched (or the video ends, if it is shorter).
 */
 const WEEK1 = {
   installGuideUrl: 'https://app.notion.com/p/MATLAB-DUNE-DUSTED-426835cc8d8c80a18b57efba14fa773f',
   contentUrl: 'https://app.notion.com/p/MATLAB-DUNE-DUSTED-424835cc8d8c80b28f6afbb33bc9d3e2',
   contentVideoUrl: 'https://youtu.be/-fZ04XRPP6E',
+  // Notion link to the Week 1 assignment (opens only after the lecture is finished).
+  // INTERNAL ONLY: watching this many minutes unlocks the assignment and submission.
+  // Never shown on the page; students are told to finish the lecture.
+  lectureUnlockMinutes: 45,
+  assignmentUrl: 'https://app.notion.com/p/42c3ba1349bd80edb892c3bb5f736f35',
 };
 
 const Week1Content: React.FC = () => {
@@ -57,11 +62,24 @@ const Week1Content: React.FC = () => {
               url={WEEK1.contentVideoUrl}
               title="Week 1 lecture"
               storageKey={`matlab_week1_lecture_${roll}`}
+              unlockAfter={WEEK1.lectureUnlockMinutes * 60}
+              roll={roll}
+              video="week1"
               onComplete={handleLectureDone}
             />
           </Step>
 
-          <Step number={4} title="Submit assignment" last>
+          <Step number={4} title="Week 1 assignment">
+            <ResourceLink
+              href={WEEK1.assignmentUrl}
+              label="Open the Week 1 assignment"
+              description="Problem statement and instructions"
+              locked={!lectureDone}
+              lockedMessage="Opens only after you've watched the full Week 1 lecture"
+            />
+          </Step>
+
+          <Step number={5} title="Submit assignment" last>
             <AssignmentSubmission
               week={1}
               locked={!lectureDone}

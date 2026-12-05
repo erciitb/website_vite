@@ -29,11 +29,28 @@ export const Step: React.FC<{ number: number; title: string; children: React.Rea
 
 /* ---------- Link button (installation guide, notes, ...) ---------- */
 
-export const ResourceLink: React.FC<{ href: string; label: string; description?: string }> = ({
-  href,
-  label,
-  description,
-}) => {
+// `locked`: shown greyed out with `lockedMessage` instead of opening (e.g. lecture not finished).
+export const ResourceLink: React.FC<{
+  href: string;
+  label: string;
+  description?: string;
+  locked?: boolean;
+  lockedMessage?: string;
+}> = ({ href, label, description, locked = false, lockedMessage = 'Finish the lecture to unlock' }) => {
+  if (locked) {
+    return (
+      <div
+        aria-disabled="true"
+        className="dune-panel flex items-center gap-3 rounded-xl px-4 py-3.5 opacity-70 cursor-not-allowed"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block dune-body font-semibold text-sm text-[#f6ead0]/80">{label}</span>
+          <span className="block dune-body dune-muted text-xs mt-0.5">{lockedMessage}</span>
+        </span>
+        <Lock size={18} className="shrink-0 text-[#f2a516]/60" />
+      </div>
+    );
+  }
   if (!href) {
     return <div className="dune-panel rounded-xl p-4 dune-body text-sm dune-muted">Link coming soon.</div>;
   }

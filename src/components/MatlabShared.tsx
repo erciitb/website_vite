@@ -30,6 +30,12 @@ export const SCRIPT_URL =
 export const SUBMISSION_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbxrn0o6I2ShcocAPMfvNUMpQIXt2I0LF732SKBMJnfkmrACjJNn9A9X7UkgdKZHUbedIw/exec';
 
+// SEPARATE Apps Script for lecture video progress (see apps-script/matlab-video-progress.gs).
+// Stores each member's furthest watched second and logs skip flags.
+// Paste the deployment's /exec URL here. While empty, progress is kept only in the browser.
+export const PROGRESS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwDp_s6x-7GpkKVvH4d-_petZnTAW10QGMHpMNUQVmaNsTrEqy861D4ftd5tvEhOyZDQQ/exec';
+
 const POSTER_URL = posterImg;
 
 const fontStyles = `
