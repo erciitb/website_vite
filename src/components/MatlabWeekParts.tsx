@@ -223,10 +223,17 @@ const primaryBtn =
   'disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2';
 
 // `locked`: the form is shown but can't be submitted (e.g. the lecture isn't finished yet).
-export const AssignmentSubmission: React.FC<{ week: number; locked?: boolean; lockedMessage?: string }> = ({
+// `scriptUrl`: this week's submissions Apps Script /exec URL (each week has its own sheet).
+export const AssignmentSubmission: React.FC<{
+  week: number;
+  locked?: boolean;
+  lockedMessage?: string;
+  scriptUrl?: string;
+}> = ({
   week,
   locked = false,
   lockedMessage = 'Finish the lecture video to unlock submission',
+  scriptUrl = SUBMISSION_SCRIPT_URL,
 }) => {
   const { user } = useAuth();
   const roll = (user?.roll ?? '').trim().toUpperCase();
@@ -241,13 +248,13 @@ export const AssignmentSubmission: React.FC<{ week: number; locked?: boolean; lo
 
   // Has this student's TEAM already submitted this week?
   useEffect(() => {
-    if (!SUBMISSION_SCRIPT_URL || !roll) {
+    if (!scriptUrl || !roll) {
       setState('form');
       return;
     }
     let cancelled = false;
     setState('loading');
-    fetch(`${SUBMISSION_SCRIPT_URL}?roll=${encodeURIComponent(roll)}&week=${week}`, { cache: 'no-store' })
+    fetch(`${scriptUrl}?roll=${encodeURIComponent(roll)}&week=${week}`, { cache: 'no-store' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -274,7 +281,7 @@ export const AssignmentSubmission: React.FC<{ week: number; locked?: boolean; lo
     return () => {
       cancelled = true;
     };
-  }, [roll, week, attempt]);
+  }, [roll, week, attempt, scriptUrl]);
 
   // Validate, then submit straight away (no confirmation step).
   const handleSubmit = async (e: React.FormEvent) => {
@@ -283,13 +290,13 @@ export const AssignmentSubmission: React.FC<{ week: number; locked?: boolean; lo
     const clean = link.trim();
     if (!clean) return setFieldError('Paste your Google Drive link.');
     if (!DRIVE_RE.test(clean)) return setFieldError('This must be a Google Drive link (https://drive.google.com/...).');
-    if (!SUBMISSION_SCRIPT_URL) return setFieldError('Submissions are not open yet.');
+    if (!scriptUrl) return setFieldError('Submissions are not open yet.');
     setFieldError('');
     setLink(clean);
     setState('submitting');
     try {
       // text/plain avoids a CORS preflight, which Apps Script web apps don't handle.
-      const res = await fetch(SUBMISSION_SCRIPT_URL, {
+      const res = await fetch(scriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ week, roll, name: user?.name ?? '', link: clean }),

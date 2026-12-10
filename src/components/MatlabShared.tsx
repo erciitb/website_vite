@@ -24,17 +24,25 @@ import duneRiseFont from '../assets/Dune_Rise.ttf';
 export const SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbyZsla04zm5HtJbLMkFlGCoTb2ug5p6phLK7TySBzBkZyO6EOKeAmdZQwkGRIjI6u3fYg/exec';
 
-// SEPARATE Apps Script for assignment submissions (see apps-script/matlab-submissions.gs).
+// WEEK 1: SEPARATE Apps Script for assignment submissions.
 // Kept apart from the registration script so registration is never affected.
 // Paste the new deployment's /exec URL here once it's deployed.
 export const SUBMISSION_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbxrn0o6I2ShcocAPMfvNUMpQIXt2I0LF732SKBMJnfkmrACjJNn9A9X7UkgdKZHUbedIw/exec';
 
-// SEPARATE Apps Script for lecture video progress (see apps-script/matlab-video-progress.gs).
+// WEEK 1: SEPARATE Apps Script for lecture video progress (see apps-script/matlab-video-progress.gs).
 // Stores each member's furthest watched second and logs skip flags.
 // Paste the deployment's /exec URL here. While empty, progress is kept only in the browser.
 export const PROGRESS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbwDp_s6x-7GpkKVvH4d-_petZnTAW10QGMHpMNUQVmaNsTrEqy861D4ftd5tvEhOyZDQQ/exec';
+
+// WEEK 2 has its own two Google Sheets (separate from Week 1):
+//   submissions -> apps-script/matlab-week2-submissions.gs
+//   progress    -> apps-script/matlab-week2-video-progress.gs
+export const WEEK2_SUBMISSION_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwpb6ccdvlajK58Evs4UocqxC9D987OTYuRHd_VLosoXNWgzZQmOkFvl5QxXYmTCxEP/exec';
+export const WEEK2_PROGRESS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbzhJ6bbku1j8nfA7AvRzAH_oXVvSYDtdQ9PgPvc_o0lfAL_VG92P-lIk0N14HQOUcxR/exec';
 
 const POSTER_URL = posterImg;
 

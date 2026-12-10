@@ -9,8 +9,10 @@ import { PROGRESS_SCRIPT_URL } from './MatlabShared';
   - Progress = the furthest point reached (rewinding never lowers it).
   - Every 20 s it is sent to the progress Google Sheet (apps-script/matlab-video-progress.gs),
     also when the tab is hidden/closed, and right away when the video is finished.
-  - On load the stored time (sheet, or this browser if further) is fetched and playback
-    resumes from there. A finished video stays unlocked, also on another device.
+  - The SHEET is the source of truth: on load the stored time is fetched from it and playback
+    resumes from there, and clearing a student's Time cell resets them (also their unlock).
+    This browser's copy is only used when the sheet can't be reached (or isn't set up).
+    A finished video stays unlocked, also on another device.
 
   Unlock: at `unlockAfter` seconds watched, or the end if the video is shorter.
 
@@ -119,35 +121,45 @@ const writeSaved = (key: string, v: Saved) => {
   }
 };
 
-// Stored time from the progress sheet (0 if unknown). null = roll not in the sheet.
-async function fetchServerTime(roll: string): Promise<number | null> {
-  if (!PROGRESS_SCRIPT_URL || !roll) return 0;
+// Progress stored in the sheet.
+//  ok             -> the sheet answered: `time` is the truth (0 if the cell is empty)
+//  not-registered -> roll not in the progress sheet
+//  unavailable    -> no sheet configured, or it couldn't be reached
+type ServerProgress = { status: 'ok'; time: number } | { status: 'not-registered' } | { status: 'unavailable' };
+
+async function fetchServerTime(scriptUrl: string, roll: string): Promise<ServerProgress> {
+  if (!scriptUrl || !roll) return { status: 'unavailable' };
   const ctrl = new AbortController();
   const timeout = window.setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(`${PROGRESS_SCRIPT_URL}?roll=${encodeURIComponent(roll)}`, {
+    const res = await fetch(`${scriptUrl}?roll=${encodeURIComponent(roll)}`, {
       cache: 'no-store',
       signal: ctrl.signal,
     });
     const data = await res.json();
-    if (data.error === 'NOT_REGISTERED') return null;
-    return Number(data.time) || 0;
+    if (data.error === 'NOT_REGISTERED') return { status: 'not-registered' };
+    if (data.error) throw new Error(data.error);
+    return { status: 'ok', time: Number(data.time) || 0 };
   } catch (err) {
     console.error('Could not load video progress:', err);
-    return 0; // fall back to this browser's progress
+    return { status: 'unavailable' }; // fall back to this browser's progress
   } finally {
     window.clearTimeout(timeout);
   }
 }
 
 // text/plain avoids a CORS preflight, which Apps Script web apps don't handle.
-const postProgress = (payload: Record<string, unknown>, beacon = false): Promise<Record<string, unknown> | null> => {
+const postProgress = (
+  scriptUrl: string,
+  payload: Record<string, unknown>,
+  beacon = false,
+): Promise<Record<string, unknown> | null> => {
   const body = JSON.stringify(payload);
   if (beacon && navigator.sendBeacon) {
-    navigator.sendBeacon(PROGRESS_SCRIPT_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }));
+    navigator.sendBeacon(scriptUrl, new Blob([body], { type: 'text/plain;charset=utf-8' }));
     return Promise.resolve(null);
   }
-  return fetch(PROGRESS_SCRIPT_URL, {
+  return fetch(scriptUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body,
@@ -185,18 +197,21 @@ export const TrackedVideo: React.FC<{
   // INTERNAL: unlock once this many seconds have been watched (or at the end, if shorter).
   // Never shown to students: the UI always says "finish the lecture".
   unlockAfter?: number;
+  // Progress Apps Script /exec URL for this week. '' = progress kept only in the browser.
+  progressUrl?: string;
   onComplete: () => void;
-}> = ({ url, title, storageKey, roll, video, unlockAfter, onComplete }) => {
+}> = ({ url, title, storageKey, roll, video, unlockAfter, progressUrl = PROGRESS_SCRIPT_URL, onComplete }) => {
   const videoId = youTubeId(url);
   const hostRef = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  const [done, setDone] = useState(() => readSaved(storageKey).done);
+  // With a sheet, wait for it before unlocking; without one, trust this browser.
+  const [done, setDone] = useState(() => (!progressUrl || !roll ? readSaved(storageKey).done : false));
   const [preparing, setPreparing] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  // Completed -> unlock (straight away if it was finished earlier in this browser).
+  // Completed -> unlock.
   useEffect(() => {
     if (done) onCompleteRef.current();
   }, [done]);
@@ -214,7 +229,7 @@ export const TrackedVideo: React.FC<{
     let completed = saved.done;
     let skips = saved.skips;
 
-    let canSync = !!PROGRESS_SCRIPT_URL && !!roll;
+    let canSync = false; // only once the sheet's value has been loaded (never overwrite it blind)
     let synced = 0; // furthest second the sheet has
     let graceUntil = 0; // resume allowance (seconds)
 
@@ -239,15 +254,16 @@ export const TrackedVideo: React.FC<{
       const t = Math.floor(maxWatched);
       if (!canSync || t <= synced) return;
       if (beacon) synced = t;
-      postProgress({ action: 'progress', roll, video, time: t }, beacon).then((r) => {
+      postProgress(progressUrl, { action: 'progress', roll, video, time: t }, beacon).then((r) => {
         if (r?.success) synced = Math.max(synced, Number(r.time) || t);
       });
     };
 
     const flag = (reason: string, from: number, to: number) => {
-      if (!PROGRESS_SCRIPT_URL || !roll) return;
-      postProgress({ action: 'flag', roll, video, reason, from: Math.floor(from), to: Math.floor(to), skips });
+      if (!progressUrl || !roll) return;
+      postProgress(progressUrl, { action: 'flag', roll, video, reason, from: Math.floor(from), to: Math.floor(to), skips });
     };
+
 
     const markDone = () => {
       if (completed) return;
@@ -325,11 +341,19 @@ export const TrackedVideo: React.FC<{
     window.addEventListener('pagehide', flushOnHide);
 
     (async () => {
-      const serverTime = await fetchServerTime(roll);
+      const server = await fetchServerTime(progressUrl, roll);
       if (cancelled) return;
-      if (serverTime === null) canSync = false; // roll not in the progress sheet
-      synced = serverTime ?? 0;
-      maxWatched = Math.max(maxWatched, synced);
+      if (server.status === 'ok') {
+        // The sheet wins, also when it is lower (e.g. a convener cleared the cell).
+        if (server.time < maxWatched) skips = 0;
+        maxWatched = server.time;
+        synced = server.time;
+        completed = unlockAfter !== undefined && server.time >= unlockAfter;
+        canSync = true;
+        save();
+      }
+      // not-registered / unavailable: keep this browser's progress, don't write to the sheet.
+      if (completed) setDone(true);
       if (!completed && maxWatched > 0) graceUntil = maxWatched + RESUME_GRACE;
       setPreparing(false);
 
@@ -384,7 +408,7 @@ export const TrackedVideo: React.FC<{
       }
       host.innerHTML = '';
     };
-  }, [videoId, storageKey, roll, video, unlockAfter]);
+  }, [videoId, storageKey, roll, video, unlockAfter, progressUrl]);
 
   return (
     <div>
@@ -394,7 +418,13 @@ export const TrackedVideo: React.FC<{
       >
         {/* The YouTube player is mounted here imperatively: React must not render children in it. */}
         <div ref={hostRef} className="absolute inset-0" />
-        {(!videoId || loadError) && (
+        {!url.trim() && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center bg-black/80 dune-body">
+            <Lock size={24} className="text-[#f2a516]/70" />
+            <p className="text-sm text-[#f6ead0]/85">The lecture video will be up soon.</p>
+          </div>
+        )}
+        {url.trim() !== '' && (!videoId || loadError) && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center bg-black/80 dune-body">
             <AlertCircle size={26} className="text-red-300" />
             <p className="text-sm text-[#f6ead0]/85">

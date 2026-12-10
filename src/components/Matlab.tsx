@@ -17,8 +17,8 @@ interface Week {
 }
 
 const WEEKS: Week[] = [
-  { number: 1, title: 'Week 1', description: 'Getting started with MATLAB.', path: '/matlab/week1' },
-  { number: 2, title: 'Week 2', description: 'Content coming soon.' },
+  { number: 1, title: 'Escape the Sandworm', description: 'Week 1', path: '/matlab/week1' },
+  { number: 2, title: 'Project Safe Landing', description: 'Week 2', path: '/matlab/week2' },
   { number: 3, title: 'Week 3', description: 'Content coming soon.' },
   { number: 4, title: 'Week 4', description: 'Content coming soon.' },
 ];
