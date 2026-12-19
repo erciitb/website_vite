@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { MatlabGate, PosterShell } from './MatlabShared';
 import { useAuth } from '../hooks/useAuth';
+import { TeamDetailsBox } from './MatlabWeekParts';
 
 /*
   4-week roadmap. Edit titles/descriptions here when the content is ready.
@@ -19,7 +20,7 @@ interface Week {
 const WEEKS: Week[] = [
   { number: 1, title: 'Escape the Sandworm', description: 'Week 1', path: '/matlab/week1' },
   { number: 2, title: 'Project Safe Landing', description: 'Week 2', path: '/matlab/week2' },
-  { number: 3, title: 'Week 3', description: 'Content coming soon.' },
+  { number: 3, title: 'The Path to Safety', description: 'Week 3', path: '/matlab/week3' },
   { number: 4, title: 'Week 4', description: 'Content coming soon.' },
 ];
 
@@ -55,6 +56,10 @@ const Roadmap: React.FC = () => {
           <p className="dune-body dune-muted text-sm mt-2">
             Welcome{user?.name ? `, ${user.name}` : ''}. Four weeks across the dunes, one step at a time.
           </p>
+        </div>
+
+        <div className="mb-8">
+          <TeamDetailsBox />
         </div>
 
         <ol className="relative space-y-4">

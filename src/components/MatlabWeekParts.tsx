@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, ExternalLink, Link2, Lock, Play, Send } from 'lucide-react';
-import { SUBMISSION_SCRIPT_URL } from './MatlabShared';
+import { SCRIPT_URL, SUBMISSION_SCRIPT_URL } from './MatlabShared';
 import { useAuth } from '../hooks/useAuth';
 
 /*
@@ -216,6 +216,120 @@ const TeamDetails: React.FC<{ info: SubmissionInfo }> = ({ info }) => (
   </>
 );
 
+/* ---------- Team details (roadmap) ----------
+   Team name + both members' name and roll number, from the REGISTRATION script
+   (GET ?roll= returns { registered, team }). Styled like the submission box. */
+
+interface TeamInfo {
+  teamName: string;
+  member1Name: string;
+  member1Roll: string;
+  member2Name: string;
+  member2Roll: string;
+}
+
+type TeamState = 'loading' | 'ready' | 'unavailable' | 'error';
+
+export const TeamDetailsBox: React.FC = () => {
+  const { user } = useAuth();
+  const roll = (user?.roll ?? '').trim().toUpperCase();
+  const [state, setState] = useState<TeamState>('loading');
+  const [team, setTeam] = useState<TeamInfo | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!SCRIPT_URL || !roll) {
+      setState('unavailable');
+      return;
+    }
+    let cancelled = false;
+    setState('loading');
+    fetch(`${SCRIPT_URL}?roll=${encodeURIComponent(roll)}`, { cache: 'no-store' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (data.error) throw new Error(data.error);
+        const t = data.team as Record<string, unknown> | undefined;
+        if (!data.registered || !t) {
+          // Not found, or the registration script hasn't been updated to send team details yet.
+          setState('unavailable');
+          return;
+        }
+        setTeam({
+          teamName: String(t.teamName ?? ''),
+          member1Name: String(t.member1Name ?? ''),
+          member1Roll: String(t.member1Roll ?? ''),
+          member2Name: String(t.member2Name ?? ''),
+          member2Roll: String(t.member2Roll ?? ''),
+        });
+        setState('ready');
+      })
+      .catch((err) => {
+        console.error('Failed to load team details:', err);
+        if (!cancelled) setState('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [roll, attempt]);
+
+  const solo = !team?.member2Roll || team.member2Roll.toUpperCase() === 'N/A';
+
+  return (
+    <section className="dune-panel rounded-xl p-5 dune-body" aria-labelledby="team-details-title">
+      <h2 id="team-details-title" className="dune-heading text-sm sm:text-base mb-4">
+        Team details
+      </h2>
+
+      {state === 'loading' && <p className="text-sm dune-muted">Loading your team...</p>}
+
+      {state === 'error' && (
+        <div className="text-sm">
+          <p className="text-[#f6ead0]/85 mb-2 flex items-center gap-1.5">
+            <AlertCircle size={15} className="text-red-300" /> We couldn't load your team details right now.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAttempt((a) => a + 1)}
+            className="dune-link underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state === 'unavailable' && <p className="text-sm dune-muted">Team details aren't available right now.</p>}
+
+      {state === 'ready' && team && (
+        <div className="rounded-lg border border-[#f2a516]/20 bg-black/40 p-4 text-sm divide-y divide-[#f2a516]/15">
+          <DetailSection title="Team name">
+            <p className="text-[#f6ead0] font-semibold">{team.teamName || '—'}</p>
+          </DetailSection>
+
+          <DetailSection title="Team member 1 details">
+            <InfoRow label="Name">{team.member1Name || '—'}</InfoRow>
+            <InfoRow label="Roll number">{team.member1Roll || '—'}</InfoRow>
+          </DetailSection>
+
+          <DetailSection title="Team member 2 details">
+            {solo ? (
+              <p className="dune-muted">None (solo team)</p>
+            ) : (
+              <>
+                <InfoRow label="Name">{team.member2Name || '—'}</InfoRow>
+                <InfoRow label="Roll number">{team.member2Roll}</InfoRow>
+              </>
+            )}
+          </DetailSection>
+        </div>
+      )}
+    </section>
+  );
+};
+
 const primaryBtn =
   'py-3 px-6 rounded-lg font-bold text-sm text-[#2a1a0c] bg-[#f2a516] hover:bg-[#ffb933] ' +
   'transition-colors duration-200 ' +
@@ -244,6 +358,7 @@ export const AssignmentSubmission: React.FC<{
   const [link, setLink] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [failReason, setFailReason] = useState('');
+  const [checkError, setCheckError] = useState(''); // why the check failed (shown small, for conveners)
   const [attempt, setAttempt] = useState(0);
 
   // Has this student's TEAM already submitted this week?
@@ -276,7 +391,10 @@ export const AssignmentSubmission: React.FC<{
       })
       .catch((err) => {
         console.error('Failed to check submission:', err);
-        if (!cancelled) setState('check-error');
+        if (!cancelled) {
+          setCheckError(String(err instanceof Error ? err.message : err));
+          setState('check-error');
+        }
       });
     return () => {
       cancelled = true;
@@ -332,6 +450,9 @@ export const AssignmentSubmission: React.FC<{
       <div className="dune-panel rounded-xl p-5 text-center dune-body">
         <AlertCircle size={28} className="mx-auto mb-2 text-red-300" />
         <p className="text-sm text-[#f6ead0]/85 mb-3">We couldn't check your team's submission right now.</p>
+        {checkError && (
+          <p className="text-[11px] text-[#f6ead0]/45 mb-3 break-words">Details for a convener: {checkError}</p>
+        )}
         <button
           type="button"
           onClick={() => setAttempt((a) => a + 1)}

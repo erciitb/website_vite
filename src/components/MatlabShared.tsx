@@ -44,6 +44,16 @@ export const WEEK2_SUBMISSION_SCRIPT_URL =
 export const WEEK2_PROGRESS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbzhJ6bbku1j8nfA7AvRzAH_oXVvSYDtdQ9PgPvc_o0lfAL_VG92P-lIk0N14HQOUcxR/exec';
 
+// WEEK 3 has its own two Google Sheets (separate from Weeks 1 and 2):
+//   submissions -> apps-script/matlab-week3-submissions.gs
+//   progress    -> apps-script/matlab-week3-video-progress.gs
+// Paste each deployment's /exec URL here. While empty, Week 3 submissions say "not open yet"
+// and video progress is kept only in the browser.
+export const WEEK3_SUBMISSION_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbz2UPOnyssF2QVXeOKUapj1m8C-9SGL1bH-PMe-0Pete9vrfVPJv2Kq4n0saxYq08LlUQ/exec';
+export const WEEK3_PROGRESS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbyOJY_CDtgSV5ECeHhCFOYzvmK2MSwsAeD9uYjmhoeQPxFms4wKmjWj0CqQXieSgfDlrg/exec';
+
 const POSTER_URL = posterImg;
 
 const fontStyles = `
