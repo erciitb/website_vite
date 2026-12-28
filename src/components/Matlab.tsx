@@ -21,7 +21,7 @@ const WEEKS: Week[] = [
   { number: 1, title: 'Escape the Sandworm', description: 'Week 1', path: '/matlab/week1' },
   { number: 2, title: 'Project Safe Landing', description: 'Week 2', path: '/matlab/week2' },
   { number: 3, title: 'The Path to Safety', description: 'Week 3', path: '/matlab/week3' },
-  { number: 4, title: 'Week 4', description: 'Content coming soon.' },
+  { number: 4, title: 'Rendezvous with the Harvester', description: 'Week 4', path: '/matlab/week4' },
 ];
 
 const weekCardClass =

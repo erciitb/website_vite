@@ -17,6 +17,7 @@ import Matlab from './components/Matlab.tsx';
 import MatlabWeek1 from './components/MatlabWeek1.tsx';
 import MatlabWeek2 from './components/MatlabWeek2.tsx';
 import MatlabWeek3 from './components/MatlabWeek3.tsx';
+import MatlabWeek4 from './components/MatlabWeek4.tsx';
 
 const XLR8Page = lazy(() => import('./components/XLR8Page.tsx'));
 const Events = lazy(() => import('./components/Events'));
@@ -68,6 +69,7 @@ function App() {
               <Route path="/matlab/week1" element={<MatlabWeek1 />}/>
               <Route path="/matlab/week2" element={<MatlabWeek2 />}/>
               <Route path="/matlab/week3" element={<MatlabWeek3 />}/>
+              <Route path="/matlab/week4" element={<MatlabWeek4 />}/>
             </Routes>
           </Suspense>
         </main>
