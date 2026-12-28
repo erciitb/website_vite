@@ -18,7 +18,7 @@ import { useAuth } from '../hooks/useAuth';
 */
 const WEEK4 = {
   contentUrl: 'https://app.notion.com/p/43e3bda8d2bd81b99e05c7056b21da11',
-  contentVideoUrl: '', // YouTube: Week 4 lecture
+  contentVideoUrl: 'https://youtu.be/B5lc-jKKIVA', // YouTube: Week 4 lecture
   // INTERNAL ONLY: watching this many minutes unlocks the assignment and submission.
   // Never shown on the page; students are told to finish the lecture.
   lectureUnlockMinutes: 35,
