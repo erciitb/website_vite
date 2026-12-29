@@ -17,13 +17,13 @@ import { useAuth } from '../hooks/useAuth';
   WEEK4_PROGRESS_SCRIPT_URL in MatlabShared.tsx.
 */
 const WEEK4 = {
-  contentUrl: 'https://app.notion.com/p/43e3bda8d2bd81b99e05c7056b21da11',
+  contentUrl: 'https://wiry-leader-419.notion.site/MATLAB-DUNE-DUSTED-Week-4-4453bda8d2bd8152865bdb6d12a4ffc0',
   contentVideoUrl: 'https://youtu.be/B5lc-jKKIVA', // YouTube: Week 4 lecture
   // INTERNAL ONLY: watching this many minutes unlocks the assignment and submission.
   // Never shown on the page; students are told to finish the lecture.
   lectureUnlockMinutes: 35,
   // Notion: Week 4 assignment (opens only after the lecture is finished).
-  assignmentUrl: 'https://app.notion.com/p/43e3bda8d2bd81c5ac6beaf9fbdb565c',
+  assignmentUrl: 'https://wiry-leader-419.notion.site/MATLAB-DUNE-DUSTED-Week-4-Assignment-4453bda8d2bd815bbe71fe6091f3bd17',
 };
 
 const Week4Content: React.FC = () => {
